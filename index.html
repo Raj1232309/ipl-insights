@@ -1,0 +1,1838 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPL by the Numbers · 2015–2019 Data Story</title>
+  <meta name="description" content="An interactive data-driven deep dive into 70,208 IPL deliveries from 2015 to 2019. Discover toss advantage, phase-by-phase scoring, top performers, and hidden patterns.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    /* ───────── ROOT & RESET ───────── */
+    :root {
+      color-scheme: dark;
+      --bg: #060918;
+      --bg-soft: #0c1029;
+      --panel: rgba(15, 23, 55, 0.72);
+      --panel-solid: #111936;
+      --glass: rgba(255,255,255,0.04);
+      --glass-border: rgba(255,255,255,0.08);
+      --line: rgba(148, 163, 184, 0.14);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #34d399;
+      --red: #f87171;
+      --blue: #60a5fa;
+      --gray: #9ca3af;
+      --orange: #fbbf24;
+      --purple: #a78bfa;
+      --cyan: #22d3ee;
+      --teal: #2dd4bf;
+      --pink: #f472b6;
+      --indigo: #818cf8;
+      --accent-gradient: linear-gradient(135deg, #22d3ee, #818cf8, #f472b6);
+      --shadow-sm: 0 2px 12px rgba(0,0,0,0.25);
+      --shadow-md: 0 8px 32px rgba(0,0,0,0.35);
+      --shadow-lg: 0 22px 70px rgba(0,0,0,0.45);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ───────── BACKGROUND EFFECTS ───────── */
+    .bg-mesh {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 10% 10%, rgba(34,211,238,0.12), transparent),
+        radial-gradient(ellipse 60% 50% at 90% 20%, rgba(129,140,248,0.10), transparent),
+        radial-gradient(ellipse 70% 55% at 50% 80%, rgba(244,114,182,0.08), transparent),
+        radial-gradient(ellipse 50% 40% at 70% 60%, rgba(45,212,191,0.06), transparent);
+    }
+
+    .particles {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 50%;
+      animation: float-up linear infinite;
+    }
+    @keyframes float-up {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    /* ───────── LOADER ───────── */
+    #loader {
+      position: fixed; inset: 0; z-index: 10000;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: #060918;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #loader.hidden {
+      opacity: 0; visibility: hidden; pointer-events: none;
+    }
+
+    .loader-ball {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff6b6b, #c0392b);
+      box-shadow: inset -6px -6px 14px rgba(0,0,0,0.35), 0 0 40px rgba(255,107,107,0.3);
+      position: relative;
+      animation: ball-bounce 1.2s ease-in-out infinite;
+    }
+    .loader-ball::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 8%; right: 8%;
+      height: 2px;
+      background: rgba(255,255,255,0.6);
+      border-radius: 50%;
+      transform: translateY(-50%) rotate(-15deg);
+      box-shadow: 0 0 6px rgba(255,255,255,0.3);
+    }
+    .loader-ball::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 8%; right: 8%;
+      height: 2px;
+      background: rgba(255,255,255,0.6);
+      border-radius: 50%;
+      transform: translateY(-50%) rotate(15deg);
+      box-shadow: 0 0 6px rgba(255,255,255,0.3);
+    }
+
+    @keyframes ball-bounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-30px) rotate(180deg); }
+    }
+
+    .loader-ring {
+      width: 100px; height: 100px;
+      position: absolute;
+      border: 2px solid transparent;
+      border-top-color: var(--cyan);
+      border-right-color: var(--indigo);
+      border-radius: 50%;
+      animation: ring-spin 1.5s linear infinite;
+    }
+    @keyframes ring-spin { to { transform: rotate(360deg); } }
+
+    .loader-text {
+      margin-top: 36px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: pulse-text 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse-text {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+
+    .loader-bar-track {
+      width: 200px; height: 3px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 4px;
+      margin-top: 18px;
+      overflow: hidden;
+    }
+    .loader-bar-fill {
+      width: 0%; height: 100%;
+      background: var(--accent-gradient);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    /* ───────── MAIN LAYOUT ───────── */
+    #mainContent {
+      position: relative; z-index: 1;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    #mainContent.visible { opacity: 1; }
+
+    main {
+      width: min(1220px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 44px 0 60px;
+    }
+
+    /* ───────── SCROLL REVEAL ───────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-50px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-left.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(50px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-right.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal-scale.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ───────── HEADER ───────── */
+    header {
+      text-align: center;
+      padding: 20px 0 40px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 100px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: rgba(34,211,238,0.1);
+      border: 1px solid rgba(34,211,238,0.2);
+      color: var(--cyan);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2.8rem, 6vw, 5.6rem);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 35%, #22d3ee 65%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 14px;
+    }
+
+    .subtitle {
+      font-size: 1.15rem;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+    .subtitle strong { color: var(--cyan); font-weight: 700; }
+
+    .tagline {
+      max-width: 600px;
+      margin: 14px auto 0;
+      color: #64748b;
+      font-size: 1.05rem;
+      font-style: italic;
+    }
+
+    /* ───────── SECTION TITLES ───────── */
+    .section-header {
+      text-align: center;
+      margin: 60px 0 32px;
+    }
+    .section-header h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .section-header .accent { color: var(--cyan); }
+    .section-header p {
+      color: var(--muted);
+      margin-top: 8px;
+      max-width: 550px;
+      margin-inline: auto;
+    }
+    .section-divider {
+      width: 60px; height: 3px;
+      background: var(--accent-gradient);
+      border-radius: 4px;
+      margin: 14px auto 0;
+    }
+
+    /* ───────── GLASS CARD BASE ───────── */
+    .glass-card {
+      background: var(--panel);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-md);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.35s ease,
+                  border-color 0.35s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(255,255,255,0.14);
+    }
+
+    /* ───────── STAT CARDS ───────── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin: 30px 0 0;
+    }
+
+    .stat-card {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .stat-card:nth-child(1)::before { background: var(--green); }
+    .stat-card:nth-child(2)::before { background: var(--red); }
+    .stat-card:nth-child(3)::before { background: var(--cyan); }
+    .stat-card:nth-child(4)::before { background: var(--orange); }
+
+    .stat-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+    .stat-card:nth-child(1) .stat-icon { background: rgba(52,211,153,0.12); }
+    .stat-card:nth-child(2) .stat-icon { background: rgba(248,113,113,0.12); }
+    .stat-card:nth-child(3) .stat-icon { background: rgba(34,211,238,0.12); }
+    .stat-card:nth-child(4) .stat-icon { background: rgba(251,191,36,0.12); }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+    }
+
+    .stat-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+    .stat-card:nth-child(1) .stat-value { color: var(--green); }
+    .stat-card:nth-child(2) .stat-value { color: var(--red); }
+    .stat-card:nth-child(3) .stat-value { color: var(--cyan); }
+    .stat-card:nth-child(4) .stat-value { color: var(--orange); }
+
+    .stat-note {
+      color: #64748b;
+      font-size: 0.85rem;
+    }
+
+    /* ───────── CHART GRID ───────── */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .chart-card {
+      padding: 22px;
+      min-width: 0;
+    }
+    .chart-card h3 {
+      margin: 0 0 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .chart-card h3 .chart-emoji { font-size: 1.15rem; }
+
+    .chart-wrap {
+      position: relative;
+      height: 310px;
+    }
+    .chart-card.compact .chart-wrap { height: 280px; }
+
+    /* ───────── PIPELINE SECTION ───────── */
+    .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .pipeline-step {
+      padding: 22px 18px;
+      text-align: center;
+      position: relative;
+    }
+    .pipeline-step::after {
+      content: '→';
+      position: absolute;
+      right: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .pipeline-step:last-child::after { display: none; }
+
+    .pipe-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin: 0 auto 12px;
+    }
+    .pipe-icon.csv { background: rgba(34,211,238,0.12); }
+    .pipe-icon.pandas { background: rgba(129,140,248,0.12); }
+    .pipe-icon.compute { background: rgba(244,114,182,0.12); }
+    .pipe-icon.json { background: rgba(52,211,153,0.12); }
+
+    .pipeline-step h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #e2e8f0;
+    }
+    .pipeline-step p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ───────── DEEP DIVE Q&A ───────── */
+    .qa-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin-top: 28px;
+    }
+
+    .qa-card {
+      padding: 0;
+      overflow: hidden;
+      cursor: default;
+    }
+    .qa-card:hover { transform: translateY(-3px); }
+
+    .qa-header {
+      padding: 22px 26px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid var(--glass-border);
+      position: relative;
+    }
+    .qa-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.04;
+    }
+    .qa-card:nth-child(1) .qa-header::before { background: linear-gradient(135deg, var(--green), transparent); }
+    .qa-card:nth-child(2) .qa-header::before { background: linear-gradient(135deg, var(--blue), transparent); }
+    .qa-card:nth-child(3) .qa-header::before { background: linear-gradient(135deg, var(--orange), transparent); }
+    .qa-card:nth-child(4) .qa-header::before { background: linear-gradient(135deg, var(--pink), transparent); }
+
+    .qa-number {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .qa-card:nth-child(1) .qa-number { background: rgba(52,211,153,0.15); color: var(--green); }
+    .qa-card:nth-child(2) .qa-number { background: rgba(96,165,250,0.15); color: var(--blue); }
+    .qa-card:nth-child(3) .qa-number { background: rgba(251,191,36,0.15); color: var(--orange); }
+    .qa-card:nth-child(4) .qa-number { background: rgba(244,114,182,0.15); color: var(--pink); }
+
+    .qa-question {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #f1f5f9;
+      line-height: 1.35;
+    }
+
+    .qa-body {
+      padding: 24px 26px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .qa-verdict {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .verdict-icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      line-height: 1.3;
+    }
+    .verdict-text {
+      font-size: 1rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+    .verdict-text strong { color: #f1f5f9; }
+
+    .qa-stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+    }
+    .qa-mini-stat {
+      text-align: center;
+      padding: 14px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.025);
+      border: 1px solid var(--glass-border);
+    }
+    .qa-mini-stat .mini-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .qa-mini-stat .mini-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .qa-card:nth-child(1) .mini-value { color: var(--green); }
+    .qa-card:nth-child(2) .mini-value { color: var(--blue); }
+    .qa-card:nth-child(3) .mini-value { color: var(--orange); }
+    .qa-card:nth-child(4) .mini-value { color: var(--pink); }
+
+    .qa-detail {
+      font-size: 0.9rem;
+      color: #64748b;
+      line-height: 1.65;
+      border-top: 1px solid var(--glass-border);
+      padding-top: 14px;
+    }
+    .qa-detail strong { color: #94a3b8; }
+
+    /* ───────── TEAM WINS SECTION ───────── */
+    .team-bar-section {
+      margin-top: 20px;
+    }
+    .team-bar-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .team-bar-row {
+      display: grid;
+      grid-template-columns: 200px 1fr 50px;
+      align-items: center;
+      gap: 14px;
+    }
+    .team-bar-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      text-align: right;
+    }
+    .team-bar-track {
+      height: 28px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+    .team-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+      width: 0;
+    }
+    .team-bar-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* ───────── INSIGHTS ───────── */
+    .insights-section {
+      padding: 28px;
+      margin-top: 24px;
+    }
+    .insights-section h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .insight-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      list-style: none;
+    }
+    .insight-list li {
+      border-left: 3px solid;
+      padding: 14px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      background: rgba(255,255,255,0.02);
+      color: #cbd5e1;
+      line-height: 1.5;
+      font-size: 0.92rem;
+      transition: transform 0.3s ease, background 0.3s ease;
+    }
+    .insight-list li:hover {
+      transform: translateX(4px);
+      background: rgba(255,255,255,0.05);
+    }
+    .insight-list li:nth-child(1) { border-color: var(--cyan); }
+    .insight-list li:nth-child(2) { border-color: var(--indigo); }
+    .insight-list li:nth-child(3) { border-color: var(--pink); }
+    .insight-list li:nth-child(4) { border-color: var(--green); }
+    .insight-list li:nth-child(5) { border-color: var(--orange); }
+    .insight-list li:nth-child(6) { border-color: var(--purple); }
+
+    /* ───────── PHASE BREAKDOWN ───────── */
+    .phase-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 20px 0 0;
+    }
+    .phase-card {
+      padding: 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .phase-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .phase-card:nth-child(1)::before { background: linear-gradient(90deg, #60a5fa, #3b82f6); }
+    .phase-card:nth-child(2)::before { background: linear-gradient(90deg, #a78bfa, #8b5cf6); }
+    .phase-card:nth-child(3)::before { background: linear-gradient(90deg, #f87171, #ef4444); }
+
+    .phase-card .pc-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: #e2e8f0;
+    }
+    .phase-card:nth-child(1) .pc-name { color: var(--blue); }
+    .phase-card:nth-child(2) .pc-name { color: var(--purple); }
+    .phase-card:nth-child(3) .pc-name { color: var(--red); }
+
+    .phase-card .pc-row {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+    }
+    .pc-metric {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .pc-metric .pc-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #f1f5f9;
+    }
+    .pc-metric .pc-lbl {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .pc-divider {
+      width: 1px;
+      background: var(--glass-border);
+    }
+
+    /* ───────── SEASON SPOTLIGHT ───────── */
+    .season-tabs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+    .season-tab {
+      padding: 10px 28px;
+      border-radius: 100px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.5px;
+    }
+    .season-tab:hover {
+      background: rgba(255,255,255,0.07);
+      color: var(--text);
+      border-color: rgba(255,255,255,0.18);
+    }
+    .season-tab.active {
+      background: linear-gradient(135deg, rgba(34,211,238,0.2), rgba(129,140,248,0.2));
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(34,211,238,0.15);
+    }
+
+    .season-content {
+      margin-top: 28px;
+      animation: fadeSlideIn 0.5s ease;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .season-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .season-highlight {
+      padding: 22px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .season-highlight::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .season-highlight:nth-child(1)::before { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+    .season-highlight:nth-child(2)::before { background: linear-gradient(90deg, #fb923c, #f97316); }
+    .season-highlight:nth-child(3)::before { background: linear-gradient(90deg, #a78bfa, #8b5cf6); }
+
+    .sh-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+    .sh-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .sh-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #f1f5f9;
+      line-height: 1.3;
+    }
+    .sh-sub {
+      font-size: 0.82rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    .season-highlight:nth-child(1) .sh-value { color: #fbbf24; }
+    .season-highlight:nth-child(2) .sh-value { color: #fb923c; }
+    .season-highlight:nth-child(3) .sh-value { color: #a78bfa; }
+
+    .cap-orange { filter: hue-rotate(155deg) saturate(5) brightness(1.15); }
+    .cap-purple { filter: hue-rotate(15deg) saturate(3) brightness(0.92); }
+
+    .season-stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .season-mini {
+      text-align: center;
+      padding: 14px 8px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.025);
+      border: 1px solid var(--glass-border);
+    }
+    .season-mini .sm-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--cyan);
+    }
+    .season-mini .sm-lbl {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .season-charts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .season-chart-card {
+      padding: 20px;
+      min-width: 0;
+    }
+    .season-chart-card h4 {
+      margin: 0 0 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .season-chart-wrap {
+      position: relative;
+      height: 260px;
+    }
+
+    /* ───────── FOOTER ───────── */
+    footer {
+      text-align: center;
+      padding: 40px 0 30px;
+      color: #475569;
+      font-size: 0.82rem;
+    }
+    footer a { color: var(--cyan); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ───────── ERROR ───────── */
+    .error {
+      display: none;
+      border: 1px solid rgba(239,68,68,0.4);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      color: #fca5a5;
+      background: rgba(239,68,68,0.08);
+      margin-top: 20px;
+    }
+
+    /* ───────── RESPONSIVE ───────── */
+    @media (max-width: 900px) {
+      main { width: min(100% - 24px, 680px); padding-top: 28px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .chart-grid { grid-template-columns: 1fr; }
+      .pipeline-steps { grid-template-columns: repeat(2, 1fr); }
+      .pipeline-step::after { display: none; }
+      .insight-list { grid-template-columns: 1fr; }
+      .qa-stats-row { grid-template-columns: repeat(2, 1fr); }
+      .team-bar-row { grid-template-columns: 140px 1fr 40px; }
+      .team-bar-name { font-size: 0.78rem; }
+      .season-highlights { grid-template-columns: 1fr; }
+      .season-stats-row { grid-template-columns: repeat(2, 1fr); }
+      .season-charts { grid-template-columns: 1fr; }
+      .phase-breakdown { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 540px) {
+      .stats { grid-template-columns: 1fr; }
+      .pipeline-steps { grid-template-columns: 1fr; }
+      h1 { letter-spacing: -1px; }
+      .qa-header { flex-direction: column; text-align: center; }
+      .team-bar-row { grid-template-columns: 100px 1fr 36px; }
+      .season-stats-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── BACKGROUND ─── -->
+  <div class="bg-mesh"></div>
+  <div class="particles" id="particles"></div>
+
+  <!-- ─── LOADER ─── -->
+  <div id="loader">
+    <div style="position:relative;display:flex;align-items:center;justify-content:center">
+      <div class="loader-ring"></div>
+      <div class="loader-ball"></div>
+    </div>
+    <div class="loader-text">Crunching 70,208 deliveries</div>
+    <div class="loader-bar-track">
+      <div class="loader-bar-fill" id="loaderBar"></div>
+    </div>
+  </div>
+
+  <!-- ─── MAIN CONTENT ─── -->
+  <div id="mainContent">
+    <main>
+
+      <!-- HEADER -->
+      <header class="reveal">
+        <div class="badge">📊 Data Story · 2015–2019 · Made by Shriyans Raj</div>
+        <h1>IPL by the Numbers</h1>
+        <p class="subtitle"><strong>70,208</strong> deliveries · <strong>298</strong> matches · <strong>5</strong> seasons analysed</p>
+        <p class="tagline">"Everyone has IPL opinions. We used numbers."</p>
+      </header>
+
+      <!-- STAT CARDS -->
+      <section class="stats" aria-label="Key metrics">
+        <article class="stat-card glass-card reveal" style="transition-delay:0.05s">
+          <div class="stat-icon">🏆</div>
+          <span class="stat-label">Toss Winner Win Rate</span>
+          <strong class="stat-value" data-count="54" data-suffix="%">0%</strong>
+          <span class="stat-note" id="tossWinnerNote">—</span>
+        </article>
+        <article class="stat-card glass-card reveal" style="transition-delay:0.12s">
+          <div class="stat-icon">🎯</div>
+          <span class="stat-label">Toss Loser Win Rate</span>
+          <strong class="stat-value" data-count="46" data-suffix="%">0%</strong>
+          <span class="stat-note" id="tossLoserNote">—</span>
+        </article>
+        <article class="stat-card glass-card reveal" style="transition-delay:0.19s">
+          <div class="stat-icon">🏏</div>
+          <span class="stat-label">Total Matches</span>
+          <strong class="stat-value" data-count="298" data-suffix="">0</strong>
+          <span class="stat-note">Across 5 seasons</span>
+        </article>
+        <article class="stat-card glass-card reveal" style="transition-delay:0.26s">
+          <div class="stat-icon">⚡</div>
+          <span class="stat-label">Peak Over Avg</span>
+          <strong class="stat-value" data-count="1.81" data-suffix=" RPB" data-decimal="true">0</strong>
+          <span class="stat-note">Over 19 — the highest (Runs Per Ball)</span>
+        </article>
+      </section>
+
+      <!-- PHASE BREAKDOWN -->
+      <section class="phase-breakdown" aria-label="Phase breakdown">
+        <article class="phase-card glass-card reveal" style="transition-delay:0.08s">
+          <div class="pc-name">⚡ Powerplay (Overs 1–6)</div>
+          <div class="pc-row">
+            <div class="pc-metric">
+              <span class="pc-val" id="ppRuns">—</span>
+              <span class="pc-lbl">Runs</span>
+            </div>
+            <div class="pc-divider"></div>
+            <div class="pc-metric">
+              <span class="pc-val" id="ppWkts">—</span>
+              <span class="pc-lbl">Wickets</span>
+            </div>
+          </div>
+        </article>
+        <article class="phase-card glass-card reveal" style="transition-delay:0.16s">
+          <div class="pc-name">🎯 Middle Overs (7–15)</div>
+          <div class="pc-row">
+            <div class="pc-metric">
+              <span class="pc-val" id="midRuns">—</span>
+              <span class="pc-lbl">Runs</span>
+            </div>
+            <div class="pc-divider"></div>
+            <div class="pc-metric">
+              <span class="pc-val" id="midWkts">—</span>
+              <span class="pc-lbl">Wickets</span>
+            </div>
+          </div>
+        </article>
+        <article class="phase-card glass-card reveal" style="transition-delay:0.24s">
+          <div class="pc-name">🔥 Death Overs (16–20)</div>
+          <div class="pc-row">
+            <div class="pc-metric">
+              <span class="pc-val" id="deathRuns">—</span>
+              <span class="pc-lbl">Runs</span>
+            </div>
+            <div class="pc-divider"></div>
+            <div class="pc-metric">
+              <span class="pc-val" id="deathWkts">—</span>
+              <span class="pc-lbl">Wickets</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <div class="section-header reveal">
+        <h2>How the <span class="accent">Data Pipeline</span> Works</h2>
+        <p>From raw CSV to interactive charts — here's the journey your data takes.</p>
+        <div class="section-divider"></div>
+      </div>
+
+      <div class="pipeline-steps">
+        <div class="pipeline-step glass-card reveal" style="transition-delay:0.05s">
+          <div class="pipe-icon csv">📄</div>
+          <h4>Load CSV</h4>
+          <p>Reads 17 MB of ball-by-ball delivery data spanning 2015–2019 using Pandas.</p>
+        </div>
+        <div class="pipeline-step glass-card reveal" style="transition-delay:0.15s">
+          <div class="pipe-icon pandas">🐼</div>
+          <h4>Clean & Validate</h4>
+          <p>Checks all 20 required columns, coerces numeric types, and drops malformed rows.</p>
+        </div>
+        <div class="pipeline-step glass-card reveal" style="transition-delay:0.25s">
+          <div class="pipe-icon compute">⚙️</div>
+          <h4>Compute Metrics</h4>
+          <p>Aggregates 8 analytical dimensions — toss impact, phases, top performers, venues, and more.</p>
+        </div>
+        <div class="pipeline-step glass-card reveal" style="transition-delay:0.35s">
+          <div class="pipe-icon json">📊</div>
+          <h4>Export JSON</h4>
+          <p>Writes validated results to <code>dashboard_data.json</code>, consumed by Chart.js in the browser.</p>
+        </div>
+      </div>
+
+      <!-- ERROR BOX -->
+      <div class="error" id="errorBox" role="alert"></div>
+
+      <!-- CHARTS -->
+      <div class="section-header reveal">
+        <h2>Visual <span class="accent">Analysis</span></h2>
+        <p>Interactive charts powered by Chart.js, rendered from the computed metrics.</p>
+        <div class="section-divider"></div>
+      </div>
+
+      <section class="chart-grid" aria-label="IPL analysis charts">
+        <article class="chart-card glass-card compact reveal-left">
+          <h3><span class="chart-emoji">🪙</span> Toss Outcome vs Match Result</h3>
+          <div class="chart-wrap"><canvas id="tossChart"></canvas></div>
+        </article>
+        <article class="chart-card glass-card compact reveal-right">
+          <h3><span class="chart-emoji">📈</span> Phase-wise Run Comparison</h3>
+          <div class="chart-wrap"><canvas id="phaseChart"></canvas></div>
+        </article>
+        <article class="chart-card glass-card reveal-left">
+          <h3><span class="chart-emoji">🏏</span> Top 5 Run Scorers</h3>
+          <div class="chart-wrap"><canvas id="battersChart"></canvas></div>
+        </article>
+        <article class="chart-card glass-card reveal-right">
+          <h3><span class="chart-emoji">🎳</span> Top 5 Wicket Takers</h3>
+          <div class="chart-wrap"><canvas id="bowlersChart"></canvas></div>
+        </article>
+        <article class="chart-card glass-card compact reveal-left">
+          <h3><span class="chart-emoji">🥧</span> Dismissal Type Breakdown</h3>
+          <div class="chart-wrap"><canvas id="dismissalsChart"></canvas></div>
+        </article>
+        <article class="chart-card glass-card compact reveal-right">
+          <h3><span class="chart-emoji">📉</span> Seasonal Run Trend</h3>
+          <div class="chart-wrap"><canvas id="seasonChart"></canvas></div>
+        </article>
+        <article class="chart-card glass-card reveal-left">
+          <h3><span class="chart-emoji">🏟️</span> Top 5 Venues by Match Count</h3>
+          <div class="chart-wrap"><canvas id="venuesChart"></canvas></div>
+        </article>
+        <article class="chart-card glass-card reveal-right">
+          <h3><span class="chart-emoji">🚀</span> Scoring Acceleration by Over</h3>
+          <div class="chart-wrap"><canvas id="overChart"></canvas></div>
+        </article>
+      </section>
+
+      <!-- TEAM WINS BAR -->
+      <div class="section-header reveal">
+        <h2>Franchise <span class="accent">Leaderboard</span></h2>
+        <p>Total match wins across all 5 seasons.</p>
+        <div class="section-divider"></div>
+      </div>
+
+      <section class="team-bar-section glass-card reveal" style="padding:26px" id="teamWinsSection">
+        <div class="team-bar-list" id="teamBars"></div>
+      </section>
+
+      <!-- ───── SEASON SPOTLIGHT ───── -->
+      <div class="section-header reveal">
+        <h2>Season <span class="accent">Spotlight</span></h2>
+        <p>Drill into any individual season — see the champion, award winners, and key stats.</p>
+        <div class="section-divider"></div>
+      </div>
+
+      <div class="season-tabs reveal" id="seasonTabs">
+        <button class="season-tab active" data-season="2015">2015</button>
+        <button class="season-tab" data-season="2016">2016</button>
+        <button class="season-tab" data-season="2017">2017</button>
+        <button class="season-tab" data-season="2018">2018</button>
+        <button class="season-tab" data-season="2019">2019</button>
+      </div>
+
+      <div id="seasonContent" class="season-content">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- ───── DEEP DIVE Q&A ───── -->
+      <div class="section-header reveal">
+        <h2>Deep Dive: <span class="accent">Your Questions Answered</span></h2>
+        <p>Data-backed answers to the four big IPL questions.</p>
+        <div class="section-divider"></div>
+      </div>
+
+      <section class="qa-grid" aria-label="Deep dive questions and answers">
+
+        <!-- Q1 -->
+        <article class="qa-card glass-card reveal">
+          <div class="qa-header">
+            <div class="qa-number">Q1</div>
+            <div class="qa-question">Do teams that win the toss actually win more matches?</div>
+          </div>
+          <div class="qa-body">
+            <div class="qa-verdict">
+              <span class="verdict-icon">⚖️</span>
+              <div class="verdict-text">
+                <strong>Yes, but the edge is modest.</strong> Teams that won the toss went on to win the match <strong>54.0%</strong> of the time — 161 out of 298 matches. Losing the toss still yielded a <strong>46.0%</strong> win rate (137 wins). That 8-percentage-point gap is statistically real, but it means nearly half the time, the team that lost the toss still won. The toss gives a tactical starting advantage — choosing to bat or bowl based on pitch/conditions — but skill and execution clearly matter far more than the coin flip.
+              </div>
+            </div>
+            <div class="qa-stats-row">
+              <div class="qa-mini-stat">
+                <div class="mini-value">54%</div>
+                <div class="mini-label">Toss Winner</div>
+              </div>
+              <div class="qa-mini-stat">
+                <div class="mini-value">46%</div>
+                <div class="mini-label">Toss Loser</div>
+              </div>
+              <div class="qa-mini-stat">
+                <div class="mini-value">161</div>
+                <div class="mini-label">Wins w/ Toss</div>
+              </div>
+              <div class="qa-mini-stat">
+                <div class="mini-value">298</div>
+                <div class="mini-label">Total Matches</div>
+              </div>
+            </div>
+            <p class="qa-detail"><strong>How we computed this:</strong> The Python script de-duplicated matches by <code>match_id</code>, then compared each match's <code>toss_winner</code> to <code>winner</code>. Matches where they're the same count as "toss-winner wins".</p>
+          </div>
+        </article>
+
+        <!-- Q2 -->
+        <article class="qa-card glass-card reveal">
+          <div class="qa-header">
+            <div class="qa-number">Q2</div>
+            <div class="qa-question">Which phase impacts victory the most — Powerplay, Middle Overs, or Death Overs?</div>
+          </div>
+          <div class="qa-body">
+            <div class="qa-verdict">
+              <span class="verdict-icon">🎯</span>
+              <div class="verdict-text">
+                <strong>The Middle Overs (6–14) create the biggest gap.</strong> Winning teams averaged <strong>73.70 runs</strong> in the middle phase versus <strong>65.95</strong> for losing teams — a gap of <strong>7.75 runs</strong>. In comparison, the Powerplay gap was 6.52 runs (51.13 vs 44.61) and the Death Overs gap was just 2.42 runs (47.26 vs 44.84). Middle overs are where matches are truly shaped: teams that rotate strike, build partnerships, and keep the scoreboard ticking during overs 6–14 lay the foundation for victory.
+              </div>
+            </div>
+            <div class="qa-stats-row">
+              <div class="qa-mini-stat">
+                <div class="mini-value">7.75</div>
+                <div class="mini-label">Middle Gap</div>
+              </div>
+              <div class="qa-mini-stat">
+                <div class="mini-value">6.52</div>
+                <div class="mini-label">Powerplay Gap</div>
+              </div>
+              <div class="qa-mini-stat">
+                <div class="mini-value">2.42</div>
+                <div class="mini-label">Death Gap</div>
+              </div>
+              <div class="qa-mini-stat">
+                <div class="mini-value">73.70</div>
+                <div class="mini-label">Winner Middle Avg</div>
+              </div>
+            </div>
+            <p class="qa-detail"><strong>How we computed this:</strong> Each delivery's over number was binned into phases (0–5 = Powerplay, 6–14 = Middle, 15–19 = Death). We summed runs per innings per phase, then averaged across matches, splitting by whether the batting team won that match.</p>
+          </div>
+        </article>
+
+        <!-- Q3 -->
+        <article class="qa-card glass-card reveal">
+          <div class="qa-header">
+            <div class="qa-number">Q3</div>
+            <div class="qa-question">Who are the top batters and bowlers across the five seasons?</div>
+          </div>
+          <div class="qa-body">
+            <div class="qa-verdict">
+              <span class="verdict-icon">👑</span>
+              <div class="verdict-text">
+                <strong>Virat Kohli leads batting; Bhuvneshwar Kumar tops bowling.</strong> Kohli amassed <strong>2,780 runs</strong>, narrowly edging Warner at 2,743 — a gap of just 37 runs across 5 years. Behind them, Dhawan (2,351), AB de Villiers (2,338), and Rahane (2,165) complete the top 5. For bowlers, Bhuvneshwar Kumar took <strong>89 wickets</strong>, just one more than Chahal's 88. Bumrah (75), McClenaghan (71), and Imran Tahir (70) round out the leaders. The remarkably tight margins between the top 2 in each category underscore the elite consistency needed to dominate IPL across multiple seasons.
+              </div>
+            </div>
+            <div class="qa-stats-row">
+              <div class="qa-mini-stat">
+                <div class="mini-value">2,780</div>
+                <div class="mini-label">Kohli Runs</div>
+              </div>
+              <div class="qa-mini-stat">
+                <div class="mini-value">2,743</div>
+                <div class="mini-label">Warner Runs</div>
+              </div>
+              <div class="qa-mini-stat">
+                <div class="mini-value">89</div>
+                <div class="mini-label">B Kumar Wkts</div>
+              </div>
+              <div class="qa-mini-stat">
+                <div class="mini-value">88</div>
+                <div class="mini-label">Chahal Wkts</div>
+              </div>
+            </div>
+            <p class="qa-detail"><strong>How we computed this:</strong> Batting: grouped by <code>batter</code>, summed <code>runs_batter</code>. Bowling: filtered wickets to bowler-credited kinds (caught, bowled, lbw, stumped, caught and bowled, hit wicket — excluding run-outs), then grouped by <code>bowler</code> and counted.</p>
+          </div>
+        </article>
+
+        <!-- Q4 -->
+        <article class="qa-card glass-card reveal">
+          <div class="qa-header">
+            <div class="qa-number">Q4</div>
+            <div class="qa-question">What hidden patterns or surprises can you discover from the data?</div>
+          </div>
+          <div class="qa-body">
+            <div class="qa-verdict">
+              <span class="verdict-icon">🔍</span>
+              <div class="verdict-text">
+                <strong>Several fascinating patterns emerge:</strong><br><br>
+                <strong>1. The Over-19 Explosion:</strong> The average scoring rate per ball follows a distinctive U-curve across the innings, dipping from 1.43 in over 2 to 1.11 in over 6, then steadily climbing to a peak of <strong>1.81 RPB (Runs Per Ball) in over 19</strong> — a 63% surge from the mid-innings trough. Death over slogging is not just a feeling; the data proves it.<br><br>
+                <strong>2. Catching is King:</strong> A staggering <strong>62.7%</strong> of all dismissals are catches. Combined with caught-and-bowled (3.0%), nearly two-thirds of wickets fall to a fielder's hands. Bowled (16.3%) is a distant second.<br><br>
+                <strong>3. 2018: The Run Feast:</strong> Season 2018 produced <strong>19,901 total runs</strong> — the highest across all five seasons, roughly 1,500 more than 2015. Yet 2019 saw a slight pullback to 19,434, hinting at evolving strategies or conditions.<br><br>
+                <strong>4. Mumbai's Dominance:</strong> Mumbai Indians led the franchise leaderboard with <strong>44 wins</strong>, followed by Sunrisers Hyderabad (42) and KKR (39). MI's consistency made them the team to beat across the era.
+              </div>
+            </div>
+            <div class="qa-stats-row">
+              <div class="qa-mini-stat">
+                <div class="mini-value">1.81</div>
+                <div class="mini-label">Over 19 RPB (Runs Per Ball)</div>
+              </div>
+              <div class="qa-mini-stat">
+                <div class="mini-value">62.7%</div>
+                <div class="mini-label">Caught %</div>
+              </div>
+              <div class="qa-mini-stat">
+                <div class="mini-value">19,901</div>
+                <div class="mini-label">2018 Total Runs</div>
+              </div>
+              <div class="qa-mini-stat">
+                <div class="mini-value">44</div>
+                <div class="mini-label">MI Wins</div>
+              </div>
+            </div>
+            <p class="qa-detail"><strong>How we discovered this:</strong> Over scoring was computed by grouping every delivery by <code>over</code> number and averaging <code>runs_total</code>. Dismissal distribution used <code>value_counts()</code> on <code>wicket_kind</code> with percentage normalisation. Season trends summed <code>runs_total</code> grouped by <code>season</code>.</p>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- KEY FINDINGS -->
+      <div class="section-header reveal">
+        <h2>Key <span class="accent">Takeaways</span></h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <section class="insights-section glass-card reveal">
+        <ul class="insight-list">
+          <li>Toss winners converted the advantage into match wins 54% of the time — a real but modest edge that proves execution trumps luck.</li>
+          <li>Middle overs (6–14) created the largest winner-loser gap at ~7.75 runs, making them the phase that truly separates champions from contenders.</li>
+          <li>V Kohli led the 5-year batting chart with 2,780 runs, while B Kumar topped wickets with 89 — both winning their races by razor-thin margins.</li>
+          <li>The scoring rate curve forms a distinctive U-shape: high in powerplay, dips in the middle, then rockets to 1.81 RPB (Runs Per Ball) in over 19.</li>
+          <li>Nearly two-thirds (62.7%) of all dismissals are catches — fielding quality is the single biggest factor in taking wickets.</li>
+          <li>Eden Gardens hosted the most matches (37), edging Wankhede (36), making Kolkata the unofficial IPL capital of this era.</li>
+        </ul>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="reveal">
+        <p>Made by <strong>Shriyans Raj</strong> · Built with Python, Pandas & Chart.js · Data: IPL 2015–2019 ball-by-ball deliveries</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    /* ═══════════ PARTICLES ═══════════ */
+    (function createParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 35; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = (8 + Math.random() * 14) + 's';
+        p.style.animationDelay = Math.random() * 10 + 's';
+        p.style.width = p.style.height = (1 + Math.random() * 2.5) + 'px';
+        container.appendChild(p);
+      }
+    })();
+
+    /* ═══════════ COLORS & CHART DEFAULTS ═══════════ */
+    const C = {
+      green: '#34d399', red: '#f87171', blue: '#60a5fa', gray: '#6b7280',
+      orange: '#fbbf24', purple: '#a78bfa', cyan: '#22d3ee', teal: '#2dd4bf',
+      pink: '#f472b6', indigo: '#818cf8'
+    };
+
+    const teamColors = [
+      '#2563eb', '#ff6b00', '#7c3aed', '#dc2626', '#eab308',
+      '#e11d48', '#0891b2', '#d946ef', '#65a30d', '#0d9488',
+      '#6366f1', '#ea580c', '#94a3b8', '#64748b'
+    ];
+
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.borderColor = 'rgba(148,163,184,0.10)';
+    Chart.defaults.font.family = "'Inter', ui-sans-serif, system-ui, sans-serif";
+    Chart.defaults.font.size = 12;
+
+    function alpha(hex, o) {
+      const v = hex.replace('#', '');
+      return `rgba(${parseInt(v.slice(0,2),16)},${parseInt(v.slice(2,4),16)},${parseInt(v.slice(4,6),16)},${o})`;
+    }
+
+    const baseOpts = {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 900, easing: 'easeOutQuart' },
+      plugins: {
+        legend: { labels: { boxWidth: 10, boxHeight: 10, padding: 14, font: { weight: 600 } } },
+        tooltip: {
+          backgroundColor: 'rgba(2,6,23,0.92)',
+          borderColor: 'rgba(148,163,184,0.18)',
+          borderWidth: 1,
+          titleColor: '#f1f5f9',
+          bodyColor: '#cbd5e1',
+          cornerRadius: 8,
+          padding: 12,
+        }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(148,163,184,0.07)' }, ticks: { color: '#94a3b8', font: { size: 11 } } },
+        y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.07)' }, ticks: { color: '#94a3b8', font: { size: 11 } } }
+      }
+    };
+
+    function horizOpts(label) {
+      return {
+        ...baseOpts,
+        indexAxis: 'y',
+        plugins: { ...baseOpts.plugins, legend: { display: false } },
+        scales: {
+          x: { ...baseOpts.scales.x, title: { display: true, text: label, color: '#64748b', font: { size: 12, weight: 600 } } },
+          y: { ...baseOpts.scales.y, grid: { display: false } }
+        }
+      };
+    }
+
+    /* ═══════════ RENDER DASHBOARD ═══════════ */
+    function renderDashboard(data) {
+      // Stat notes
+      document.getElementById('tossWinnerNote').textContent = `${data.toss.won_toss_won_match} of ${data.toss.total_matches} matches`;
+      document.getElementById('tossLoserNote').textContent = `${data.toss.lost_toss_won_match} of ${data.toss.total_matches} matches`;
+
+      // Phase totals
+      if (data.phase_totals) {
+        const pr = data.phase_totals.runs;
+        const pw = data.phase_totals.wickets;
+        document.getElementById('ppRuns').textContent = (pr.Powerplay || 0).toLocaleString();
+        document.getElementById('midRuns').textContent = (pr.Middle || 0).toLocaleString();
+        document.getElementById('deathRuns').textContent = (pr.Death || 0).toLocaleString();
+        document.getElementById('ppWkts').textContent = (pw.Powerplay || 0).toLocaleString();
+        document.getElementById('midWkts').textContent = (pw.Middle || 0).toLocaleString();
+        document.getElementById('deathWkts').textContent = (pw.Death || 0).toLocaleString();
+      }
+
+      // Toss chart
+      new Chart(document.getElementById('tossChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Won Toss → Won Match', 'Lost Toss → Won Match'],
+          datasets: [{
+            data: [data.toss.win_rate_toss_winner, data.toss.win_rate_toss_loser],
+            backgroundColor: [alpha(C.green, 0.8), alpha(C.red, 0.8)],
+            borderColor: [C.green, C.red],
+            borderWidth: 1.5,
+            borderRadius: 8,
+            borderSkipped: false,
+          }]
+        },
+        options: {
+          ...baseOpts,
+          plugins: { ...baseOpts.plugins, legend: { display: false } },
+          scales: {
+            ...baseOpts.scales,
+            y: { ...baseOpts.scales.y, max: 70, title: { display: true, text: 'Win Rate (%)', color: '#64748b', font: { size: 12, weight: 600 } } }
+          }
+        }
+      });
+
+      // Phase chart
+      new Chart(document.getElementById('phaseChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Powerplay (1–6)', 'Middle (7–15)', 'Death (16–20)'],
+          datasets: [
+            { label: 'Winners', data: [data.phases.true.Powerplay, data.phases.true.Middle, data.phases.true.Death], backgroundColor: alpha(C.blue, 0.75), borderColor: C.blue, borderWidth: 1.5, borderRadius: 8, borderSkipped: false },
+            { label: 'Losers', data: [data.phases.false.Powerplay, data.phases.false.Middle, data.phases.false.Death], backgroundColor: alpha(C.gray, 0.5), borderColor: C.gray, borderWidth: 1.5, borderRadius: 8, borderSkipped: false }
+          ]
+        },
+        options: {
+          ...baseOpts,
+          scales: {
+            ...baseOpts.scales,
+            y: { ...baseOpts.scales.y, title: { display: true, text: 'Avg Runs', color: '#64748b', font: { size: 12, weight: 600 } } }
+          }
+        }
+      });
+
+      // Batters
+      const bNames = Object.keys(data.batters);
+      new Chart(document.getElementById('battersChart'), {
+        type: 'bar',
+        data: {
+          labels: bNames,
+          datasets: [{
+            data: bNames.map(n => data.batters[n]),
+            backgroundColor: bNames.map((_, i) => alpha([C.orange, C.cyan, C.indigo, C.teal, C.pink][i], 0.75)),
+            borderColor: bNames.map((_, i) => [C.orange, C.cyan, C.indigo, C.teal, C.pink][i]),
+            borderWidth: 1.5,
+            borderRadius: 8,
+            borderSkipped: false,
+          }]
+        },
+        options: horizOpts('Total Runs')
+      });
+
+      // Bowlers
+      const wNames = Object.keys(data.bowlers);
+      new Chart(document.getElementById('bowlersChart'), {
+        type: 'bar',
+        data: {
+          labels: wNames,
+          datasets: [{
+            data: wNames.map(n => data.bowlers[n]),
+            backgroundColor: wNames.map((_, i) => alpha([C.purple, C.green, C.blue, C.orange, C.red][i], 0.75)),
+            borderColor: wNames.map((_, i) => [C.purple, C.green, C.blue, C.orange, C.red][i]),
+            borderWidth: 1.5,
+            borderRadius: 8,
+            borderSkipped: false,
+          }]
+        },
+        options: horizOpts('Wickets')
+      });
+
+      // Dismissals
+      const dLabels = Object.keys(data.dismissals).filter(k => data.dismissals[k] > 0.5);
+      const dColors = [C.red, C.blue, C.teal, C.orange, C.purple, C.pink];
+      new Chart(document.getElementById('dismissalsChart'), {
+        type: 'doughnut',
+        data: {
+          labels: dLabels,
+          datasets: [{
+            data: dLabels.map(k => data.dismissals[k]),
+            backgroundColor: dLabels.map((_, i) => alpha(dColors[i % dColors.length], 0.8)),
+            borderColor: '#0c1029',
+            borderWidth: 3,
+            hoverOffset: 10,
+          }]
+        },
+        options: { ...baseOpts, cutout: '62%', scales: {}, plugins: { ...baseOpts.plugins } }
+      });
+
+      // Season trend
+      const seasons = Object.keys(data.season_trend);
+      new Chart(document.getElementById('seasonChart'), {
+        type: 'line',
+        data: {
+          labels: seasons,
+          datasets: [{
+            label: 'Total Runs',
+            data: seasons.map(s => data.season_trend[s]),
+            borderColor: C.cyan,
+            backgroundColor: alpha(C.cyan, 0.12),
+            pointBackgroundColor: C.cyan,
+            pointBorderColor: '#0c1029',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 8,
+            fill: true,
+            tension: 0.4,
+            borderWidth: 2.5,
+          }]
+        },
+        options: {
+          ...baseOpts,
+          plugins: { ...baseOpts.plugins, legend: { display: false } },
+          scales: {
+            ...baseOpts.scales,
+            y: { ...baseOpts.scales.y, title: { display: true, text: 'Total Runs', color: '#64748b', font: { size: 12, weight: 600 } } }
+          }
+        }
+      });
+
+      // Venues
+      const vNames = Object.keys(data.venues);
+      new Chart(document.getElementById('venuesChart'), {
+        type: 'bar',
+        data: {
+          labels: vNames,
+          datasets: [{
+            data: vNames.map(n => data.venues[n]),
+            backgroundColor: alpha(C.teal, 0.7),
+            borderColor: C.teal,
+            borderWidth: 1.5,
+            borderRadius: 8,
+            borderSkipped: false,
+          }]
+        },
+        options: horizOpts('Match Count')
+      });
+
+      // Over scoring
+      const overs = Object.keys(data.over_scoring).sort((a, b) => +a - +b);
+      new Chart(document.getElementById('overChart'), {
+        type: 'line',
+        data: {
+          labels: overs.map(o => `Over ${+o + 1}`),
+          datasets: [{
+            label: 'Avg RPB (Runs Per Ball)',
+            data: overs.map(o => data.over_scoring[o]),
+            borderColor: C.pink,
+            backgroundColor: alpha(C.pink, 0.1),
+            pointBackgroundColor: overs.map(o => o === '19' ? '#fbbf24' : C.pink),
+            pointBorderColor: '#0c1029',
+            pointBorderWidth: 2,
+            pointRadius: overs.map(o => o === '19' ? 8 : 4),
+            pointHoverRadius: overs.map(o => o === '19' ? 10 : 6),
+            fill: true,
+            tension: 0.35,
+            borderWidth: 2.5,
+          }]
+        },
+        options: {
+          ...baseOpts,
+          plugins: { ...baseOpts.plugins, legend: { display: false } },
+          scales: {
+            x: { ...baseOpts.scales.x, title: { display: true, text: 'Overs', color: '#64748b', font: { size: 12, weight: 600 } } },
+            y: { ...baseOpts.scales.y, title: { display: true, text: 'Avg RPB (Runs Per Ball)', color: '#64748b', font: { size: 12, weight: 600 } } }
+          }
+        }
+      });
+
+      // Team wins bars
+      renderTeamBars(data.team_wins);
+
+      // Season spotlight — render default season
+      if (data.per_season) {
+        initSeasonSpotlight(data.per_season);
+      }
+    }
+
+    /* ═══════════ SEASON SPOTLIGHT ═══════════ */
+    let seasonCharts = [];
+
+    function initSeasonSpotlight(perSeason) {
+      const tabs = document.querySelectorAll('.season-tab');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          renderSeasonData(perSeason, tab.dataset.season);
+        });
+      });
+      // Render default
+      renderSeasonData(perSeason, '2015');
+    }
+
+    function renderSeasonData(perSeason, year) {
+      const s = perSeason[year];
+      if (!s) return;
+
+      // Destroy existing season charts
+      seasonCharts.forEach(c => c.destroy());
+      seasonCharts = [];
+
+      const container = document.getElementById('seasonContent');
+      container.innerHTML = `
+        <div class="season-highlights">
+          <div class="season-highlight glass-card">
+            <div class="sh-icon">🏆</div>
+            <div class="sh-label">Tournament Winner</div>
+            <div class="sh-value">${s.tournament_winner}</div>
+          </div>
+          <div class="season-highlight glass-card">
+            <div class="sh-icon cap-orange">🧢</div>
+            <div class="sh-label">Orange Cap</div>
+            <div class="sh-value">${s.orange_cap.name}</div>
+            <div class="sh-sub">${s.orange_cap.runs.toLocaleString()} runs</div>
+          </div>
+          <div class="season-highlight glass-card">
+            <div class="sh-icon cap-purple">🧢</div>
+            <div class="sh-label">Purple Cap</div>
+            <div class="sh-value">${s.purple_cap.name}</div>
+            <div class="sh-sub">${s.purple_cap.wickets} wickets</div>
+          </div>
+        </div>
+
+        <div class="season-stats-row">
+          <div class="season-mini"><div class="sm-val">${s.total_matches}</div><div class="sm-lbl">Matches</div></div>
+          <div class="season-mini"><div class="sm-val">${s.total_runs.toLocaleString()}</div><div class="sm-lbl">Total Runs</div></div>
+          <div class="season-mini"><div class="sm-val">${s.toss.win_rate_toss_winner}%</div><div class="sm-lbl">Toss Win → Match Win</div></div>
+          <div class="season-mini"><div class="sm-val">${s.toss.win_rate_toss_loser}%</div><div class="sm-lbl">Toss Loss → Match Win</div></div>
+        </div>
+
+        <div class="season-charts">
+          <div class="season-chart-card glass-card">
+            <h4>🏏 Top 5 Batters — ${year}</h4>
+            <div class="season-chart-wrap"><canvas id="sBatters"></canvas></div>
+          </div>
+          <div class="season-chart-card glass-card">
+            <h4>🎳 Top 5 Bowlers — ${year}</h4>
+            <div class="season-chart-wrap"><canvas id="sBowlers"></canvas></div>
+          </div>
+          <div class="season-chart-card glass-card">
+            <h4>📈 Phase Analysis — ${year}</h4>
+            <div class="season-chart-wrap"><canvas id="sPhases"></canvas></div>
+          </div>
+          <div class="season-chart-card glass-card">
+            <h4>🥧 Dismissal Types — ${year}</h4>
+            <div class="season-chart-wrap"><canvas id="sDismissals"></canvas></div>
+          </div>
+        </div>
+      `;
+
+      // Re-trigger animation
+      container.style.animation = 'none';
+      container.offsetHeight; // reflow
+      container.style.animation = '';
+
+      // Batters chart
+      const bN = Object.keys(s.batters);
+      seasonCharts.push(new Chart(document.getElementById('sBatters'), {
+        type: 'bar',
+        data: {
+          labels: bN,
+          datasets: [{
+            data: bN.map(n => s.batters[n]),
+            backgroundColor: bN.map((_, i) => alpha([C.orange, C.cyan, C.indigo, C.teal, C.pink][i], 0.75)),
+            borderColor: bN.map((_, i) => [C.orange, C.cyan, C.indigo, C.teal, C.pink][i]),
+            borderWidth: 1.5, borderRadius: 8, borderSkipped: false,
+          }]
+        },
+        options: horizOpts('Runs')
+      }));
+
+      // Bowlers chart
+      const wN = Object.keys(s.bowlers);
+      seasonCharts.push(new Chart(document.getElementById('sBowlers'), {
+        type: 'bar',
+        data: {
+          labels: wN,
+          datasets: [{
+            data: wN.map(n => s.bowlers[n]),
+            backgroundColor: wN.map((_, i) => alpha([C.purple, C.green, C.blue, C.orange, C.red][i], 0.75)),
+            borderColor: wN.map((_, i) => [C.purple, C.green, C.blue, C.orange, C.red][i]),
+            borderWidth: 1.5, borderRadius: 8, borderSkipped: false,
+          }]
+        },
+        options: horizOpts('Wickets')
+      }));
+
+      // Phase chart
+      const pTrue = s.phases.true || {};
+      const pFalse = s.phases.false || {};
+      seasonCharts.push(new Chart(document.getElementById('sPhases'), {
+        type: 'bar',
+        data: {
+          labels: ['Powerplay', 'Middle', 'Death'],
+          datasets: [
+            { label: 'Winners', data: [pTrue.Powerplay||0, pTrue.Middle||0, pTrue.Death||0], backgroundColor: alpha(C.blue, 0.75), borderColor: C.blue, borderWidth: 1.5, borderRadius: 8, borderSkipped: false },
+            { label: 'Losers', data: [pFalse.Powerplay||0, pFalse.Middle||0, pFalse.Death||0], backgroundColor: alpha(C.gray, 0.5), borderColor: C.gray, borderWidth: 1.5, borderRadius: 8, borderSkipped: false }
+          ]
+        },
+        options: {
+          ...baseOpts,
+          scales: { ...baseOpts.scales, y: { ...baseOpts.scales.y, title: { display: true, text: 'Avg Runs', color: '#64748b', font: { size: 12, weight: 600 } } } }
+        }
+      }));
+
+      // Dismissals chart
+      const dL = Object.keys(s.dismissals).filter(k => s.dismissals[k] > 0.5);
+      const dCols = [C.red, C.blue, C.teal, C.orange, C.purple, C.pink];
+      seasonCharts.push(new Chart(document.getElementById('sDismissals'), {
+        type: 'doughnut',
+        data: {
+          labels: dL,
+          datasets: [{
+            data: dL.map(k => s.dismissals[k]),
+            backgroundColor: dL.map((_, i) => alpha(dCols[i % dCols.length], 0.8)),
+            borderColor: '#0c1029', borderWidth: 3, hoverOffset: 10,
+          }]
+        },
+        options: { ...baseOpts, cutout: '62%', scales: {} }
+      }));
+    }
+
+    /* ═══════════ ANIMATED TEAM BARS ═══════════ */
+    function renderTeamBars(teamWins) {
+      const container = document.getElementById('teamBars');
+      const entries = Object.entries(teamWins).filter(([name]) => name !== 'tie' && name !== 'no result');
+      const maxVal = Math.max(...entries.map(([, v]) => v));
+
+      entries.forEach(([name, wins], i) => {
+        const row = document.createElement('div');
+        row.className = 'team-bar-row';
+        const pct = (wins / maxVal) * 100;
+        row.innerHTML = `
+          <span class="team-bar-name">${name}</span>
+          <div class="team-bar-track">
+            <div class="team-bar-fill" style="background:${teamColors[i % teamColors.length]}" data-width="${pct}%"></div>
+          </div>
+          <span class="team-bar-value">${wins}</span>
+        `;
+        container.appendChild(row);
+      });
+
+      // Animate bars when section scrolls in
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            document.querySelectorAll('.team-bar-fill').forEach((bar, i) => {
+              setTimeout(() => { bar.style.width = bar.dataset.width; }, i * 80);
+            });
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.3 });
+      observer.observe(document.getElementById('teamWinsSection'));
+    }
+
+    /* ═══════════ COUNTER ANIMATION ═══════════ */
+    function animateCounters() {
+      document.querySelectorAll('.stat-value[data-count]').forEach(el => {
+        const target = parseFloat(el.dataset.count);
+        const suffix = el.dataset.suffix || '';
+        const isDecimal = el.dataset.decimal === 'true';
+        const duration = 1200;
+        let startTime;
+
+        function step(timestamp) {
+          if (!startTime) startTime = timestamp;
+          const progress = Math.min((timestamp - startTime) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+          const current = eased * target;
+          el.textContent = (isDecimal ? current.toFixed(2) : Math.floor(current)) + suffix;
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    /* ═══════════ SCROLL REVEAL OBSERVER ═══════════ */
+    function initScrollReveal() {
+      const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+      reveals.forEach(el => observer.observe(el));
+    }
+
+    /* ═══════════ LOADER LOGIC ═══════════ */
+    let loaderProgress = 0;
+    const loaderBar = document.getElementById('loaderBar');
+    const loaderInterval = setInterval(() => {
+      loaderProgress += Math.random() * 12 + 3;
+      if (loaderProgress > 85) loaderProgress = 85;
+      loaderBar.style.width = loaderProgress + '%';
+    }, 200);
+
+    function hideLoader() {
+      clearInterval(loaderInterval);
+      loaderBar.style.width = '100%';
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+        document.getElementById('mainContent').classList.add('visible');
+        initScrollReveal();
+        setTimeout(animateCounters, 300);
+      }, 500);
+    }
+
+    /* ═══════════ FETCH DATA & BOOT ═══════════ */
+    fetch('dashboard_data.json')
+      .then(r => {
+        if (!r.ok) throw new Error(`Unable to load dashboard_data.json (${r.status})`);
+        return r.json();
+      })
+      .then(data => {
+        renderDashboard(data);
+        // Wait a bit so charts render before reveal
+        setTimeout(hideLoader, 800);
+      })
+      .catch(err => {
+        hideLoader();
+        const box = document.getElementById('errorBox');
+        box.style.display = 'block';
+        box.textContent = `${err.message}. Serve this folder locally if your browser blocks file-based fetch requests.`;
+      });
+  </script>
+</body>
+</html>

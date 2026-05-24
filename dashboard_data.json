@@ -1,0 +1,425 @@
+{
+  "toss": {
+    "won_toss_won_match": 161,
+    "lost_toss_won_match": 137,
+    "total_matches": 298,
+    "win_rate_toss_winner": 54.0,
+    "win_rate_toss_loser": 46.0
+  },
+  "phases": {
+    "true": {
+      "Death": 47.26,
+      "Middle": 73.7,
+      "Powerplay": 51.13
+    },
+    "false": {
+      "Death": 44.84,
+      "Middle": 65.95,
+      "Powerplay": 44.61
+    }
+  },
+  "batters": {
+    "V Kohli": 2780,
+    "DA Warner": 2743,
+    "S Dhawan": 2351,
+    "AB de Villiers": 2338,
+    "AM Rahane": 2165
+  },
+  "bowlers": {
+    "B Kumar": 89,
+    "YS Chahal": 88,
+    "JJ Bumrah": 75,
+    "MJ McClenaghan": 71,
+    "Imran Tahir": 70
+  },
+  "dismissals": {
+    "caught": 62.7,
+    "bowled": 16.3,
+    "run out": 8.5,
+    "lbw": 6.2,
+    "stumped": 3.1,
+    "caught and bowled": 3.0,
+    "retired hurt": 0.1,
+    "hit wicket": 0.1,
+    "obstructing the field": 0.0
+  },
+  "season_trend": {
+    "2015": 18353,
+    "2016": 18862,
+    "2017": 18786,
+    "2018": 19901,
+    "2019": 19434
+  },
+  "venues": {
+    "Eden Gardens": 37,
+    "Wankhede Stadium": 36,
+    "M Chinnaswamy Stadium": 23,
+    "Maharashtra Cricket Association Stadium": 21,
+    "Rajiv Gandhi International Stadium, Uppal": 19
+  },
+  "team_wins": {
+    "Mumbai Indians": 44,
+    "Sunrisers Hyderabad": 42,
+    "Kolkata Knight Riders": 39,
+    "Royal Challengers Bangalore": 31,
+    "Chennai Super Kings": 31,
+    "Kings XI Punjab": 25,
+    "Delhi Daredevils": 23,
+    "Rajasthan Royals": 19,
+    "Gujarat Lions": 13,
+    "Rising Pune Supergiant": 10,
+    "Delhi Capitals": 9,
+    "Rising Pune Supergiants": 5,
+    "tie": 4,
+    "no result": 3
+  },
+  "over_scoring": {
+    "0": 1.0,
+    "1": 1.22,
+    "2": 1.43,
+    "3": 1.42,
+    "4": 1.38,
+    "5": 1.38,
+    "6": 1.11,
+    "7": 1.17,
+    "8": 1.25,
+    "9": 1.26,
+    "10": 1.25,
+    "11": 1.31,
+    "12": 1.31,
+    "13": 1.4,
+    "14": 1.43,
+    "15": 1.47,
+    "16": 1.52,
+    "17": 1.6,
+    "18": 1.66,
+    "19": 1.81
+  },
+  "phase_totals": {
+    "runs": {
+      "Powerplay": 28796,
+      "Middle": 41010,
+      "Death": 25530
+    },
+    "wickets": {
+      "Powerplay": 850,
+      "Middle": 1326,
+      "Death": 1299
+    }
+  },
+  "per_season": {
+    "2015": {
+      "tournament_winner": "Mumbai Indians",
+      "orange_cap": {
+        "name": "David Warner",
+        "runs": 562
+      },
+      "purple_cap": {
+        "name": "Dwayne Bravo",
+        "wickets": 26
+      },
+      "total_matches": 59,
+      "total_runs": 18353,
+      "toss": {
+        "won_toss_won_match": 27,
+        "lost_toss_won_match": 32,
+        "total_matches": 59,
+        "win_rate_toss_winner": 45.8,
+        "win_rate_toss_loser": 54.2
+      },
+      "batters": {
+        "DA Warner": 562,
+        "LMP Simmons": 540,
+        "AM Rahane": 540,
+        "AB de Villiers": 513,
+        "V Kohli": 505
+      },
+      "bowlers": {
+        "DJ Bravo": 26,
+        "SL Malinga": 24,
+        "YS Chahal": 23,
+        "A Nehra": 22,
+        "MA Starc": 20
+      },
+      "dismissals": {
+        "caught": 62.8,
+        "bowled": 17.7,
+        "run out": 9.3,
+        "lbw": 4.5,
+        "stumped": 3.2,
+        "caught and bowled": 2.5,
+        "retired hurt": 0.1
+      },
+      "phases": {
+        "true": {
+          "Death": 49.34,
+          "Middle": 72.27,
+          "Powerplay": 49.95
+        },
+        "false": {
+          "Death": 47.71,
+          "Middle": 64.32,
+          "Powerplay": 41.76
+        }
+      },
+      "venues": {
+        "Wankhede Stadium": 8,
+        "M Chinnaswamy Stadium": 7,
+        "MA Chidambaram Stadium, Chepauk": 7,
+        "Eden Gardens": 7,
+        "Feroz Shah Kotla": 5
+      }
+    },
+    "2016": {
+      "tournament_winner": "Sunrisers Hyderabad",
+      "orange_cap": {
+        "name": "Virat Kohli",
+        "runs": 973
+      },
+      "purple_cap": {
+        "name": "Bhuvneshwar Kumar",
+        "wickets": 23
+      },
+      "total_matches": 60,
+      "total_runs": 18862,
+      "toss": {
+        "won_toss_won_match": 34,
+        "lost_toss_won_match": 26,
+        "total_matches": 60,
+        "win_rate_toss_winner": 56.7,
+        "win_rate_toss_loser": 43.3
+      },
+      "batters": {
+        "V Kohli": 973,
+        "DA Warner": 848,
+        "AB de Villiers": 687,
+        "S Dhawan": 501,
+        "G Gambhir": 501
+      },
+      "bowlers": {
+        "B Kumar": 23,
+        "YS Chahal": 21,
+        "SR Watson": 20,
+        "DS Kulkarni": 18,
+        "DJ Bravo": 17
+      },
+      "dismissals": {
+        "caught": 60.1,
+        "bowled": 16.7,
+        "run out": 11.1,
+        "lbw": 6.2,
+        "stumped": 3.3,
+        "caught and bowled": 2.1,
+        "hit wicket": 0.5,
+        "retired hurt": 0.2
+      },
+      "phases": {
+        "true": {
+          "Death": 47.59,
+          "Middle": 73.1,
+          "Powerplay": 49.97
+        },
+        "false": {
+          "Death": 43.81,
+          "Middle": 66.65,
+          "Powerplay": 42.33
+        }
+      },
+      "venues": {
+        "M Chinnaswamy Stadium": 9,
+        "Feroz Shah Kotla": 7,
+        "Eden Gardens": 7,
+        "Rajiv Gandhi International Stadium, Uppal": 7,
+        "Punjab Cricket Association IS Bindra Stadium, Mohali": 7
+      }
+    },
+    "2017": {
+      "tournament_winner": "Mumbai Indians",
+      "orange_cap": {
+        "name": "David Warner",
+        "runs": 641
+      },
+      "purple_cap": {
+        "name": "Bhuvneshwar Kumar",
+        "wickets": 26
+      },
+      "total_matches": 59,
+      "total_runs": 18786,
+      "toss": {
+        "won_toss_won_match": 34,
+        "lost_toss_won_match": 25,
+        "total_matches": 59,
+        "win_rate_toss_winner": 57.6,
+        "win_rate_toss_loser": 42.4
+      },
+      "batters": {
+        "DA Warner": 641,
+        "G Gambhir": 498,
+        "S Dhawan": 479,
+        "SPD Smith": 472,
+        "SK Raina": 442
+      },
+      "bowlers": {
+        "B Kumar": 26,
+        "JD Unadkat": 24,
+        "JJ Bumrah": 20,
+        "MJ McClenaghan": 19,
+        "Imran Tahir": 18
+      },
+      "dismissals": {
+        "caught": 58.9,
+        "bowled": 18.4,
+        "run out": 8.2,
+        "lbw": 7.9,
+        "caught and bowled": 3.4,
+        "stumped": 3.0,
+        "retired hurt": 0.1,
+        "hit wicket": 0.1
+      },
+      "phases": {
+        "true": {
+          "Death": 44.51,
+          "Middle": 74.89,
+          "Powerplay": 53.17
+        },
+        "false": {
+          "Death": 42.4,
+          "Middle": 64.6,
+          "Powerplay": 45.61
+        }
+      },
+      "venues": {
+        "Wankhede Stadium": 8,
+        "Rajiv Gandhi International Stadium, Uppal": 8,
+        "Eden Gardens": 7,
+        "M Chinnaswamy Stadium": 7,
+        "Feroz Shah Kotla": 7
+      }
+    },
+    "2018": {
+      "tournament_winner": "Chennai Super Kings",
+      "orange_cap": {
+        "name": "Kane Williamson",
+        "runs": 735
+      },
+      "purple_cap": {
+        "name": "Andrew Tye",
+        "wickets": 24
+      },
+      "total_matches": 60,
+      "total_runs": 19901,
+      "toss": {
+        "won_toss_won_match": 32,
+        "lost_toss_won_match": 28,
+        "total_matches": 60,
+        "win_rate_toss_winner": 53.3,
+        "win_rate_toss_loser": 46.7
+      },
+      "batters": {
+        "KS Williamson": 735,
+        "RR Pant": 684,
+        "KL Rahul": 659,
+        "AT Rayudu": 602,
+        "SR Watson": 555
+      },
+      "bowlers": {
+        "AJ Tye": 24,
+        "S Kaul": 21,
+        "Rashid Khan": 21,
+        "UT Yadav": 20,
+        "HH Pandya": 18
+      },
+      "dismissals": {
+        "caught": 63.9,
+        "bowled": 15.7,
+        "run out": 8.0,
+        "lbw": 5.4,
+        "caught and bowled": 3.7,
+        "stumped": 3.0,
+        "retired hurt": 0.3
+      },
+      "phases": {
+        "true": {
+          "Death": 47.45,
+          "Middle": 75.38,
+          "Powerplay": 51.37
+        },
+        "false": {
+          "Death": 45.05,
+          "Middle": 67.71,
+          "Powerplay": 49.68
+        }
+      },
+      "venues": {
+        "Eden Gardens": 9,
+        "Wankhede Stadium": 9,
+        "Arun Jaitley Stadium": 7,
+        "M.Chinnaswamy Stadium": 7,
+        "Rajiv Gandhi International Stadium": 7
+      }
+    },
+    "2019": {
+      "tournament_winner": "Mumbai Indians",
+      "orange_cap": {
+        "name": "David Warner",
+        "runs": 692
+      },
+      "purple_cap": {
+        "name": "Imran Tahir",
+        "wickets": 26
+      },
+      "total_matches": 60,
+      "total_runs": 19434,
+      "toss": {
+        "won_toss_won_match": 34,
+        "lost_toss_won_match": 26,
+        "total_matches": 60,
+        "win_rate_toss_winner": 56.7,
+        "win_rate_toss_loser": 43.3
+      },
+      "batters": {
+        "DA Warner": 692,
+        "KL Rahul": 593,
+        "Q de Kock": 529,
+        "S Dhawan": 521,
+        "AD Russell": 514
+      },
+      "bowlers": {
+        "Imran Tahir": 26,
+        "K Rabada": 26,
+        "DL Chahar": 22,
+        "S Gopal": 20,
+        "JJ Bumrah": 20
+      },
+      "dismissals": {
+        "caught": 67.7,
+        "bowled": 12.8,
+        "lbw": 6.9,
+        "run out": 6.1,
+        "caught and bowled": 3.4,
+        "stumped": 2.8,
+        "hit wicket": 0.1,
+        "obstructing the field": 0.1
+      },
+      "phases": {
+        "true": {
+          "Death": 47.44,
+          "Middle": 72.74,
+          "Powerplay": 51.19
+        },
+        "false": {
+          "Death": 45.39,
+          "Middle": 66.48,
+          "Powerplay": 43.84
+        }
+      },
+      "venues": {
+        "MA Chidambaram Stadium": 8,
+        "Rajiv Gandhi International Stadium": 8,
+        "Arun Jaitley Stadium": 7,
+        "M.Chinnaswamy Stadium": 7,
+        "Eden Gardens": 7
+      }
+    }
+  }
+}
